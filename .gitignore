@@ -1,5 +1,6 @@
 # Output files
 my_prs.csv
+.pr_reviews/
 
 # Python
 __pycache__/

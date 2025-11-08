@@ -129,6 +129,133 @@ myorg/myrepo,123,Add new feature,https://github.com/myorg/myrepo/pull/123,2025-0
 myorg/myrepo,124,Fix bug in auth,https://github.com/myorg/myrepo/pull/124,2025-01-14 09:15:00,2025-01-14 11:30:00,0,1,No,No,
 ```
 
+### 2. PR Review Generator (`pr_review.py`)
+
+Generates a comprehensive markdown review document for a GitHub Pull Request, including all comments, code snippets with context, and file links for AI-assisted review.
+
+#### Features
+
+- Auto-detects PR from current branch or accepts PR number as argument
+- Checks branch sync status and warns if local/remote are out of sync
+- Fetches both PR-level and file-level review comments
+- Generates code snippets with configurable context lines
+- Creates relative file links that work in editors like Cursor/VS Code
+- Handles outdated comments by showing both original and current code
+- Groups multiple comments on the same line together
+- Outputs timestamped markdown files to `.pr_reviews/` folder
+- Perfect for passing to AI coding assistants like Claude Code
+
+#### Usage
+
+**Auto-detect PR from current branch:**
+```bash
+cd /path/to/your/repo
+git checkout your-pr-branch
+python /path/to/pr_review.py
+```
+
+**Specify PR number explicitly:**
+```bash
+cd /path/to/your/repo
+python /path/to/pr_review.py 123
+```
+
+**Custom context lines:**
+```bash
+python /path/to/pr_review.py 123 --context 10
+```
+
+#### Command-Line Options
+
+- `pr_number` (optional): PR number to review. If omitted, auto-detects from current branch
+- `--context N`: Number of context lines to show around code snippets (default: 5)
+
+#### Output Format
+
+The generated markdown includes:
+
+1. **PR Header**: PR number, title, link, author, status, branches, and timestamps
+2. **Sync Status Warning**: Shows if local branch is out of sync with remote
+3. **PR Description**: The full PR body text
+4. **PR Comments**: All conversation-level comments with timestamps and links
+5. **Code Review Comments**: File-level comments organized by file, with:
+   - File name and line number/range
+   - Relative file link (e.g., `validator.py:8`)
+   - Code snippet with line numbers
+   - For outdated comments: both original code (diff) and current code
+   - Comment text with author and timestamp
+   - Direct link to comment on GitHub
+
+#### Example Output Structure
+
+```markdown
+# PR Review: #6 - Feature: Add input validation module
+
+**PR Link:** https://github.com/user/repo/pull/6
+**Author:** @username
+**Status:** OPEN
+...
+
+---
+
+## ⚠️ Local branch is 2 commit(s) behind remote
+
+**Note:** The review below shows the LOCAL version of the code.
+
+---
+
+## PR Comments
+
+### Comment by @reviewer - 2025-01-15 10:30:00
+
+Great work! Just a few suggestions below.
+
+---
+
+## Code Review Comments
+
+### File: `validator.py`
+
+#### Line 8
+
+[Open in editor](validator.py:8)
+
+```py
+   5 |
+   6 | def validate_email(email):
+   7 |     """Validate an email address."""
+   8 |     if not email or "@" not in email:
+   9 |         return False
+  10 |     return True
+```
+
+**@reviewer** - 2025-01-15 10:35:00 [↗](https://github.com/user/repo/pull/6#discussion_r123):
+
+This email validation is too simple. Consider using a regex pattern.
+
+---
+```
+
+#### Output Files
+
+Files are saved to `.pr_reviews/` with timestamps:
+- `pr_6_review_20251108_113721.md`
+- `pr_6_review_20251108_143052.md`
+
+Each run creates a new file, preserving history of reviews.
+
+#### AI Assistant Integration
+
+The generated markdown is optimized for AI coding assistants:
+- Clear structure with headers and sections
+- Code blocks with language detection
+- Relative file links for easy navigation
+- Context around code changes
+- Attribution for all comments
+- Outdated code warnings
+
+Simply pass the generated markdown file to your AI assistant (Claude Code, Cursor, etc.) for comprehensive PR review assistance.
+
 ## Troubleshooting
 
 ### "gh: command not found"
