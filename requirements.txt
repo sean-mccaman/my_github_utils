@@ -1,0 +1,7 @@
+# No external Python dependencies required
+# This project uses only Python standard library
+#
+# External requirements:
+# - GitHub CLI (gh) must be installed and authenticated
+#   Installation: https://cli.github.com/
+#   Authentication: gh auth login
